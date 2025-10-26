@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор многоуровневых списков</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        
+        .header {
+            background-color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 18px;
+            margin: 0 0 15px 0;
+            color: #333;
+        }
+        
+        .requirements {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .requirements li {
+            margin: 5px 0;
+        }
+        
+        .control-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .radio-group {
+            margin: 10px 0;
+        }
+        
+        input[type="radio"] {
+            margin-right: 8px;
+        }
+        
+        input[type="text"] {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            width: 250px;
+            margin-left: 10px;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 15px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        .list-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            min-height: 200px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .list-container ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 10px 0;
+            border-left: 2px solid #e0e0e0;
+            background-color: #fafafa;
+            padding: 5px 0;
+        }
+        
+        .list-container ul ul {
+            margin-top: 5px;
+            margin-left: 20px;
+            border-left: 2px solid #d0d0d0;
+            background-color: #f5f5f5;
+        }
+        
+        .list-container ul ul ul {
+            border-left: 2px solid #c0c0c0;
+            background-color: #f0f0f0;
+        }
+        
+        .list-container li {
+            list-style-type: circle;
+            list-style-position: inside;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin: 2px 0;
+            margin-left: 15px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 3px;
+        }
+        
+        .list-container li::marker {
+            color: #666;
+        }
+        
+        .list-container li:hover {
+            background-color: #e8f4f8;
+        }
+        
+        .selected {
+            background-color: #ffeb3b !important;
+        }
+        
+        .example-list {
+            margin-top: 10px;
+        }
+        
+        .instructions {
+            background-color: #fff9c4;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border-left: 4px solid #fbc02d;
+        }
+        
+        .instructions h3 {
+            font-size: 16px;
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        
+        .instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Конструктор многоуровневых списков</h1>
+    </div>
+
+    <div class="control-panel">
+        <div class="radio-group">
+            <input type="radio" id="addEnd" name="action" value="addEnd" checked>
+            <label for="addEnd">Добавить элемент в конец списка</label>
+            <input type="text" id="addEndText" placeholder="Введите текст">
+        </div>
+        
+        <div class="radio-group">
+            <input type="radio" id="insertBefore" name="action" value="insertBefore">
+            <label for="insertBefore">Вставить элемент списка</label>
+            <input type="text" id="insertText" placeholder="Введите текст" disabled>
+        </div>
+        
+        <div class="radio-group">
+            <input type="radio" id="changeText" name="action" value="changeText">
+            <label for="changeText">Изменить текст элемента списка</label>
+            <input type="text" id="changeTextInput" placeholder="Введите текст" disabled>
+        </div>
+        
+        <div class="radio-group">
+            <input type="radio" id="addNested" name="action" value="addNested">
+            <label for="addNested">Добавить вложенный список</label>
+            <input type="text" id="nestedText" placeholder="Введите текст" disabled>
+        </div>
+        
+        <div class="radio-group">
+            <input type="radio" id="deleteItem" name="action" value="deleteItem">
+            <label for="deleteItem">Удалить элемент списка</label>
+        </div>
+        
+        <button id="createListBtn">Добавить новый список</button>
+    </div>
+
+    <div class="list-container" id="listContainer">
+    </div>
+
+    <div class="instructions">
+        <h3>Работа с конструктором списка происходит по следующему принципу:</h3>
+        <ul>
+            <li><strong>При нажатии на кнопку «Добавить новый список»</strong> создаётся маркированный список с одним элементом.</li>
+            <li><strong>Для изменения текста элемента списка</strong> следует выбрать соответствующий переключатель, ввести новый текст, после чего «кликнуть» на элементе списка.</li>
+            <li><strong>Для добавления нового элемента в конец списка</strong> следует выбрать соответствующий переключатель, ввести текст, после чего «кликнуть» на любом элементе списка, расположенном на этом же уровне.</li>
+            <li><strong>Для вставки нового элемента списка в конкретную позицию</strong> следует выбрать соответствующий переключатель, ввести текст, после чего «кликнуть» на том элементе списка, перед которым нужно вставить новый элемент.</li>
+            <li><strong>Для добавления вложенного списка</strong> следует выбрать соответствующий переключатель, ввести текст, после чего «кликнуть» на том элементе списка, для которого вложенный список будет дочерним. <em>Следует предотвращать попытку создания вложенного списка для элемента, у которого уже имеется дочерний список.</em></li>
+            <li><strong>Для удаления элемента списка</strong> следует выбрать соответствующий переключатель, затем «кликнуть» на элементе списка, который нужно удалить. Следует учесть, что при удалении элемента списка удаляются все его дочерние элементы.</li>
+        </ul>
+    </div>
+
+    <script>
+        var radioButtons = document.getElementsByName('action');
+        var createBtn = document.getElementById('createListBtn');
+        var listContainer = document.getElementById('listContainer');
+        
+        var addEndText = document.getElementById('addEndText');
+        var insertText = document.getElementById('insertText');
+        var changeTextInput = document.getElementById('changeTextInput');
+        var nestedText = document.getElementById('nestedText');
+        
+        for (var i = 0; i < radioButtons.length; i++) {
+            radioButtons[i].onclick = function() {
+                addEndText.disabled = true;
+                insertText.disabled = true;
+                changeTextInput.disabled = true;
+                nestedText.disabled = true;
+                
+                switch(this.value) {
+                    case 'addEnd':
+                        addEndText.disabled = false;
+                        addEndText.focus();
+                        break;
+                    case 'insertBefore':
+                        insertText.disabled = false;
+                        insertText.focus();
+                        break;
+                    case 'changeText':
+                        changeTextInput.disabled = false;
+                        changeTextInput.focus();
+                        break;
+                    case 'addNested':
+                        nestedText.disabled = false;
+                        nestedText.focus();
+                        break;
+                }
+            };
+        }
+        
+        createBtn.onclick = function() {
+            var firstElementText = prompt('Введите текст для первого элемента списка:');
+            if (!firstElementText) {
+                firstElementText = 'Первый элемент';
+            }
+            
+            listContainer.innerHTML = '';
+            
+            var newList = document.createElement('ul');
+            var newItem = document.createElement('li');
+            newItem.textContent = firstElementText;
+            newList.appendChild(newItem);
+            listContainer.appendChild(newList);
+            
+            addClickHandlers();
+        };
+        
+        function addClickHandlers() {
+            var allItems = listContainer.getElementsByTagName('li');
+            
+            for (var i = 0; i < allItems.length; i++) {
+                allItems[i].onclick = function(event) {
+                    event.stopPropagation();
+                    
+                    var selectedItems = listContainer.querySelectorAll('.selected');
+                    for (var j = 0; j < selectedItems.length; j++) {
+                        selectedItems[j].classList.remove('selected');
+                    }
+                    
+                    this.classList.add('selected');
+                    
+                    var selectedAction = document.querySelector('input[name="action"]:checked').value;
+                    
+                    switch(selectedAction) {
+                        case 'addEnd':
+                            var text = addEndText.value;
+                            if (!text) {
+                                alert('Пожалуйста, введите текст для нового элемента');
+                                return;
+                            }
+                            var parentUl = this.parentElement;
+                            var newLi = document.createElement('li');
+                            newLi.textContent = text;
+                            parentUl.appendChild(newLi);
+                            addEndText.value = '';
+                            addClickHandlers();
+                            break;
+                            
+                        case 'insertBefore':
+                            var text = insertText.value;
+                            if (!text) {
+                                alert('Пожалуйста, введите текст для нового элемента');
+                                return;
+                            }
+                            var newLi = document.createElement('li');
+                            newLi.textContent = text;
+                            this.parentElement.insertBefore(newLi, this);
+                            insertText.value = '';
+                            addClickHandlers();
+                            break;
+                            
+                        case 'changeText':
+                            var text = changeTextInput.value;
+                            if (!text) {
+                                alert('Пожалуйста, введите новый текст');
+                                return;
+                            }
+                            var childUl = this.querySelector('ul');
+                            this.textContent = text;
+                            if (childUl) {
+                                this.appendChild(childUl);
+                            }
+                            changeTextInput.value = '';
+                            break;
+                            
+                        case 'addNested':
+                            if (this.querySelector('ul')) {
+                                alert('У этого элемента уже есть вложенный список!');
+                                return;
+                            }
+                            var text = nestedText.value;
+                            if (!text) {
+                                alert('Пожалуйста, введите текст для первого элемента вложенного списка');
+                                return;
+                            }
+                            var newUl = document.createElement('ul');
+                            var newLi = document.createElement('li');
+                            newLi.textContent = text;
+                            newUl.appendChild(newLi);
+                            this.appendChild(newUl);
+                            nestedText.value = '';
+                            addClickHandlers();
+                            break;
+                            
+                        case 'deleteItem':
+                            if (confirm('Удалить этот элемент и все его дочерние элементы?')) {
+                                this.remove();
+                            }
+                            break;
+                    }
+                    
+                    var self = this;
+                    setTimeout(function() {
+                        self.classList.remove('selected');
+                    }, 1000);
+                };
+            }
+        }
+    </script>
+</body>
+</html>
